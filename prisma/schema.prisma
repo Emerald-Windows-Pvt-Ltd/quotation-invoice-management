@@ -1,0 +1,98 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Quotation {
+  id              Int         @id @default(autoincrement())
+  quoteNo         String      @unique
+  customerName    String
+  phone           String
+  email           String?
+  siteAddress     String
+  status          String      @default("Draft")
+  installationFee Float       @default(0)
+  discount        Float       @default(0)
+  taxRate         Float       @default(18)
+  subtotal        Float
+  taxAmount       Float
+  grandTotal      Float
+  notes           String?
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+  items           QuoteItem[]
+  invoice         Invoice?
+}
+
+model QuoteItem {
+  id            Int       @id @default(autoincrement())
+  quotationId   Int
+  quotation     Quotation @relation(fields: [quotationId], references: [id], onDelete: Cascade)
+  windowType    String
+  frameMaterial String
+  glassType     String
+  width         Float
+  height        Float
+  area          Float
+  rate          Float
+  quantity      Int
+  lineTotal     Float
+  sortOrder     Int       @default(0)
+
+  @@index([quotationId])
+}
+
+model Invoice {
+  id              Int           @id @default(autoincrement())
+  invoiceNo       String        @unique
+  quotationId     Int?          @unique
+  quotation       Quotation?    @relation(fields: [quotationId], references: [id], onDelete: SetNull)
+  customerName    String
+  phone           String
+  email           String?
+  siteAddress     String
+  status          String        @default("Unpaid")
+  paymentMode     String?
+  amountPaid      Float         @default(0)
+  installationFee Float         @default(0)
+  discount        Float         @default(0)
+  taxRate         Float         @default(18)
+  subtotal        Float
+  taxAmount       Float
+  grandTotal      Float
+  notes           String?
+  issuedAt        DateTime      @default(now())
+  dueDate         DateTime?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  items           InvoiceItem[]
+
+  @@index([status])
+}
+
+model InvoiceItem {
+  id            Int     @id @default(autoincrement())
+  invoiceId     Int
+  invoice       Invoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  windowType    String
+  frameMaterial String
+  glassType     String
+  width         Float
+  height        Float
+  area          Float
+  rate          Float
+  quantity      Int
+  lineTotal     Float
+  sortOrder     Int     @default(0)
+
+  @@index([invoiceId])
+}
+
+model Counter {
+  name  String @id
+  value Int
+}
